@@ -4,6 +4,7 @@ import com.br.smartdev.FatorR.domain.FatorRCalculator;
 import com.br.smartdev.FatorR.portfolio.Client;
 import com.br.smartdev.FatorR.portfolio.CsvImportException;
 import com.br.smartdev.FatorR.portfolio.CsvRecordsParser;
+import com.br.smartdev.FatorR.portfolio.AssessmentHistoryService;
 import com.br.smartdev.FatorR.portfolio.ClientRepository;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
