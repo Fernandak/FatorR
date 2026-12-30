@@ -136,6 +136,27 @@ paths:
         '200': { description: Immutable assessment snapshots }
         '404': { description: Client not found }
 
+  /api/v1/clients/{id}/assessment/export:
+    get:
+      summary: Export one assessment as CSV attachment
+      operationId: exportAssessment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: month
+          in: query
+          required: true
+          schema: { type: string, example: '2026-12' }
+      responses:
+        '200':
+          description: CSV with summary fields and the 12 window months
+          content:
+            text/csv:
+              schema: { type: string }
+        '404': { description: Client not found }
+
 components:
   schemas:
     AssessmentRequest:
