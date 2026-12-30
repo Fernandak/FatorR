@@ -52,3 +52,11 @@ contribuintes em issues, PRs ou testes; use apenas exemplos sintéticos.
 Conteúdo em estudo, sem aconselhamento tributário. Regras do Simples
 Nacional mudam e devem ser conferidas nas fontes oficiais e com um
 profissional de contabilidade antes de qualquer decisão.
+
+## API
+
+`POST /api/v1/assessments` recebe o mês de apuração, a elegibilidade
+declarada e os registros mensais de folha qualificada e receita bruta,
+e devolve o resultado explicável: janela e regra utilizadas, totais,
+fator, anexo indicado quando classificado, faixa de risco e avisos de
+revisão manual. Especificação em [`docs/openapi.yaml`](docs/openapi.yaml).
