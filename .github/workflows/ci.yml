@@ -21,7 +21,6 @@ jobs:
         with:
           distribution: temurin
           java-version: "25"
-          cache: maven
 
       - name: Run tests
         # mvnw is not committed as executable, so invoke it through bash.
