@@ -35,7 +35,7 @@ Acompanhar essa janela mês a mês, com a regra vigente em cada período,
 
 ## Como rodar
 
-Requer Java 11 ou superior.
+Requer Java 25.
 
 ```bash
 ./mvnw test

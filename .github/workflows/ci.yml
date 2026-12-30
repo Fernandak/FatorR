@@ -20,8 +20,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "11"
-          cache: maven
+          java-version: "25"
 
       - name: Run tests
         # mvnw is not committed as executable, so invoke it through bash.
