@@ -24,4 +24,5 @@ jobs:
           cache: maven
 
       - name: Run tests
-        run: ./mvnw -B test
+        # mvnw is not committed as executable, so invoke it through bash.
+        run: bash ./mvnw -B test
