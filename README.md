@@ -83,3 +83,8 @@ cliente, ainda faltam autenticação, backup e revisão de LGPD.
   todos os clientes apurados no mês, ordenados por quem precisa de
   atenção primeiro (abaixo do limiar, atenção, revisão manual,
   confortável, não elegível), com distância para os 28% e resumo por faixa.
+
+- `GET /api/v1/clients/{id}/assessment/export?month=2026-12` baixa a
+  apuração em CSV, com resumo, disclaimer e os 12 meses da janela, para
+  anexar ao processo do cliente. A exportação também grava o snapshot
+  no histórico.
