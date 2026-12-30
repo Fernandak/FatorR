@@ -74,3 +74,8 @@ revisão manual. Especificação em [`docs/openapi.yaml`](docs/openapi.yaml).
 
 O armazenamento atual é **em memória** e se perde ao reiniciar; persistência
 com histórico auditável é o próximo passo antes de qualquer dado real.
+
+- `GET /api/v1/portfolio/risk?month=2026-12` é o painel da carteira:
+  todos os clientes apurados no mês, ordenados por quem precisa de
+  atenção primeiro (abaixo do limiar, atenção, revisão manual,
+  confortável, não elegível), com distância para os 28% e resumo por faixa.
