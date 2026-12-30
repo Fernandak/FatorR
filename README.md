@@ -88,3 +88,14 @@ cliente, ainda faltam autenticação, backup e revisão de LGPD.
   apuração em CSV, com resumo, disclaimer e os 12 meses da janela, para
   anexar ao processo do cliente. A exportação também grava o snapshot
   no histórico.
+
+Para testar o fluxo inteiro com dados sintéticos, com Java 25:
+
+```bash
+bash scripts/smoke-test.sh
+```
+
+O script sobe a API se ela não estiver rodando, cria três clientes
+(no limiar de 28%, abaixo dele e com mês faltando), importa CSV,
+apura dezembro/2026, mostra o painel de risco, exporta o CSV e
+confere o histórico auditável.
