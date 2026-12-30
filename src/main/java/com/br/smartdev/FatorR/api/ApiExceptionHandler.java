@@ -1,5 +1,6 @@
 package com.br.smartdev.FatorR.api;
 
+import com.br.smartdev.FatorR.portfolio.CsvImportException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -19,6 +20,21 @@ class ApiExceptionHandler {
                 .collect(Collectors.joining("; "));
         var problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, detail);
         problem.setTitle("Invalid assessment request");
+        return problem;
+    }
+
+    @ExceptionHandler(CsvImportException.class)
+    ProblemDetail csvImport(CsvImportException ex) {
+        var problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST, String.join("; ", ex.errors()));
+        problem.setTitle("CSV import rejected");
+        return problem;
+    }
+
+    @ExceptionHandler(ClientNotFoundException.class)
+    ProblemDetail clientNotFound(ClientNotFoundException ex) {
+        var problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+        problem.setTitle("Client not found");
         return problem;
     }
 

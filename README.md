@@ -60,3 +60,17 @@ declarada e os registros mensais de folha qualificada e receita bruta,
 e devolve o resultado explicável: janela e regra utilizadas, totais,
 fator, anexo indicado quando classificado, faixa de risco e avisos de
 revisão manual. Especificação em [`docs/openapi.yaml`](docs/openapi.yaml).
+
+### Carteira e importação CSV
+
+- `POST /api/v1/clients` cadastra um cliente pelo apelido e elegibilidade declarada.
+- `POST /api/v1/clients/{id}/records/import` importa CSV `text/csv` com
+  cabeçalho `month,qualifiedPayroll,grossRevenue` (ou `mes;folha;receita`,
+  com valores brasileiros como `2.800,00`). A importação é tudo-ou-nada:
+  linha inválida, mês duplicado ou valor negativo rejeita o arquivo inteiro
+  com erros por linha.
+- `GET /api/v1/clients/{id}/assessment?month=2026-12` apura a partir dos
+  registros guardados.
+
+O armazenamento atual é **em memória** e se perde ao reiniciar; persistência
+com histórico auditável é o próximo passo antes de qualquer dado real.
