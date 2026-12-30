@@ -57,8 +57,8 @@ class AssessmentExportTest {
                 .andExpect(content().string(containsString("factorPercent,28.00")))
                 .andExpect(content().string(containsString(
                         "month,qualifiedPayroll,grossRevenue")))
-                .andExpect(content().string(containsString("2025-12,2800,10000")))
-                .andExpect(content().string(containsString("2026-11,2800,10000")))
+                .andExpect(content().string(containsString("2025-12,2800.00,10000.00")))
+                .andExpect(content().string(containsString("2026-11,2800.00,10000.00")))
                 .andExpect(content().string(containsString("disclaimer,")));
 
         mockMvc.perform(get("/api/v1/clients/{id}/assessments", id))
