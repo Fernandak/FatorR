@@ -123,6 +123,19 @@ paths:
             then attention, manual review, comfortable and not eligible.
         '400': { description: Invalid month }
 
+  /api/v1/clients/{id}/assessments:
+    get:
+      summary: Audit history of assessments for a client, newest first
+      operationId: clientAssessmentHistory
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Immutable assessment snapshots }
+        '404': { description: Client not found }
+
 components:
   schemas:
     AssessmentRequest:

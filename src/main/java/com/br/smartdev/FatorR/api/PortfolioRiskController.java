@@ -3,7 +3,7 @@ package com.br.smartdev.FatorR.api;
 import com.br.smartdev.FatorR.domain.FatorRCalculator;
 import com.br.smartdev.FatorR.domain.FatorRResult;
 import com.br.smartdev.FatorR.portfolio.Client;
-import com.br.smartdev.FatorR.portfolio.InMemoryClientRepository;
+import com.br.smartdev.FatorR.portfolio.ClientRepository;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -28,10 +28,10 @@ class PortfolioRiskController {
 
     private static final BigDecimal THRESHOLD_PERCENT = new BigDecimal("28.00");
 
-    private final InMemoryClientRepository repository;
+    private final ClientRepository repository;
     private final FatorRCalculator calculator = new FatorRCalculator();
 
-    PortfolioRiskController(InMemoryClientRepository repository) {
+    PortfolioRiskController(ClientRepository repository) {
         this.repository = repository;
     }
 

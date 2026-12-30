@@ -4,7 +4,7 @@ import com.br.smartdev.FatorR.domain.FatorRCalculator;
 import com.br.smartdev.FatorR.portfolio.Client;
 import com.br.smartdev.FatorR.portfolio.CsvImportException;
 import com.br.smartdev.FatorR.portfolio.CsvRecordsParser;
-import com.br.smartdev.FatorR.portfolio.InMemoryClientRepository;
+import com.br.smartdev.FatorR.portfolio.ClientRepository;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -23,18 +23,21 @@ import java.util.UUID;
 
 /**
  * Client portfolio: register clients, import monthly records from CSV
- * and assess from the stored records. Storage is in-memory for now.
+ * and assess from the stored records. Assessments are recorded
+ * in the audit history.
  */
 @RestController
 @RequestMapping("/api/v1/clients")
 class ClientController {
 
-    private final InMemoryClientRepository repository;
+    private final ClientRepository repository;
+    private final AssessmentHistoryService history;
     private final CsvRecordsParser parser = new CsvRecordsParser();
     private final FatorRCalculator calculator = new FatorRCalculator();
 
-    ClientController(InMemoryClientRepository repository) {
+    ClientController(ClientRepository repository, AssessmentHistoryService history) {
         this.repository = repository;
+        this.history = history;
     }
 
     @PostMapping
@@ -74,9 +77,9 @@ class ClientController {
         if (!conflicts.isEmpty()) {
             throw new CsvImportException(conflicts);
         }
-        client.addRecords(parsed);
+        repository.addRecords(client.id(), parsed);
         return new ClientDtos.ImportResponse(
-                client.id(), parsed.size(), client.records().size());
+                client.id(), parsed.size(), client.records().size() + parsed.size());
     }
 
     @GetMapping(value = "/{id}/assessment", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -92,7 +95,33 @@ class ClientController {
         var result = calculator.assess(
                 assessmentMonth, client.records(), client.eligibility(),
                 client.companyStartMonth());
+        history.record(client.id(), result);
         return AssessmentResponse.from(result);
+    }
+
+    record HistoryItem(
+            String assessmentMonth,
+            String assessedAt,
+            String status,
+            String annex,
+            String riskBand,
+            java.math.BigDecimal factorPercent,
+            String ruleVersion,
+            String windowStart,
+            String windowEnd,
+            String warnings) {
+    }
+
+    @GetMapping("/{id}/assessments")
+    List<HistoryItem> assessments(@PathVariable UUID id) {
+        requireClient(id);
+        return history.listFor(id).stream()
+                .map(h -> new HistoryItem(
+                        h.getAssessmentMonth(), h.getAssessedAt().toString(),
+                        h.getStatus(), h.getAnnex(), h.getRiskBand(),
+                        h.getFactorPercent(), h.getRuleVersion(),
+                        h.getWindowStart(), h.getWindowEnd(), h.getWarnings()))
+                .toList();
     }
 
     private Client requireClient(UUID id) {
