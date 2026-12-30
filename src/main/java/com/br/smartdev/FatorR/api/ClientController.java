@@ -1,0 +1,102 @@
+package com.br.smartdev.FatorR.api;
+
+import com.br.smartdev.FatorR.domain.FatorRCalculator;
+import com.br.smartdev.FatorR.portfolio.Client;
+import com.br.smartdev.FatorR.portfolio.CsvImportException;
+import com.br.smartdev.FatorR.portfolio.CsvRecordsParser;
+import com.br.smartdev.FatorR.portfolio.InMemoryClientRepository;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.time.YearMonth;
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * Client portfolio: register clients, import monthly records from CSV
+ * and assess from the stored records. Storage is in-memory for now.
+ */
+@RestController
+@RequestMapping("/api/v1/clients")
+class ClientController {
+
+    private final InMemoryClientRepository repository;
+    private final CsvRecordsParser parser = new CsvRecordsParser();
+    private final FatorRCalculator calculator = new FatorRCalculator();
+
+    ClientController(InMemoryClientRepository repository) {
+        this.repository = repository;
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    ClientDtos.ClientResponse create(@Valid @RequestBody ClientDtos.CreateClientRequest request) {
+        var start = request.companyStartMonth() == null
+                ? null : YearMonth.parse(request.companyStartMonth());
+        var client = repository.create(request.name().trim(), request.eligibility(), start);
+        return ClientDtos.ClientResponse.from(client);
+    }
+
+    @GetMapping
+    List<ClientDtos.ClientResponse> list() {
+        return repository.findAll().stream()
+                .map(ClientDtos.ClientResponse::from)
+                .toList();
+    }
+
+    @GetMapping("/{id}")
+    ClientDtos.ClientResponse get(@PathVariable UUID id) {
+        return ClientDtos.ClientResponse.from(requireClient(id));
+    }
+
+    @GetMapping("/{id}/records")
+    List<ClientDtos.MonthlyRecordResponse> records(@PathVariable UUID id) {
+        return ClientDtos.recordsOf(requireClient(id));
+    }
+
+    @PostMapping(value = "/{id}/records/import", consumes = "text/csv")
+    ClientDtos.ImportResponse importCsv(@PathVariable UUID id, @RequestBody String csv) {
+        var client = requireClient(id);
+        var parsed = parser.parse(csv);
+        var conflicts = parsed.stream()
+                .filter(record -> client.hasRecord(record.month()))
+                .map(record -> "month already imported: " + record.month())
+                .toList();
+        if (!conflicts.isEmpty()) {
+            throw new CsvImportException(conflicts);
+        }
+        client.addRecords(parsed);
+        return new ClientDtos.ImportResponse(
+                client.id(), parsed.size(), client.records().size());
+    }
+
+    @GetMapping(value = "/{id}/assessment", produces = MediaType.APPLICATION_JSON_VALUE)
+    AssessmentResponse assessment(@PathVariable UUID id,
+                                  @RequestParam String month) {
+        var client = requireClient(id);
+        YearMonth assessmentMonth;
+        try {
+            assessmentMonth = YearMonth.parse(month);
+        } catch (RuntimeException e) {
+            throw new IllegalArgumentException("month must use yyyy-MM format");
+        }
+        var result = calculator.assess(
+                assessmentMonth, client.records(), client.eligibility(),
+                client.companyStartMonth());
+        return AssessmentResponse.from(result);
+    }
+
+    private Client requireClient(UUID id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new ClientNotFoundException(id));
+    }
+}

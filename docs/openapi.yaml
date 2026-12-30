@@ -39,6 +39,74 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ProblemDetail'
+  /api/v1/clients:
+    post:
+      summary: Register a client in the portfolio
+      operationId: createClient
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, eligibility]
+              properties:
+                name: { type: string, maxLength: 80 }
+                eligibility:
+                  type: string
+                  enum: [ELIGIBLE, NOT_ELIGIBLE, MIXED_OR_UNKNOWN]
+                companyStartMonth: { type: string, example: '2026-06' }
+      responses:
+        '201': { description: Client created }
+        '400': { description: Invalid request }
+    get:
+      summary: List portfolio clients
+      operationId: listClients
+      responses:
+        '200': { description: Clients ordered by name }
+  /api/v1/clients/{id}/records/import:
+    post:
+      summary: Import monthly records from CSV (all-or-nothing)
+      operationId: importRecords
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          text/csv:
+            schema: { type: string }
+            example: |
+              month,qualifiedPayroll,grossRevenue
+              2026-01,2800.00,10000.00
+      responses:
+        '200': { description: Import summary }
+        '400': { description: CSV rejected with line-numbered errors }
+        '404': { description: Client not found }
+  /api/v1/clients/{id}/assessment:
+    get:
+      summary: Assess a client from stored records
+      operationId: assessClient
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: month
+          in: query
+          required: true
+          schema: { type: string, example: '2026-12' }
+      responses:
+        '200':
+          description: Explainable assessment result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssessmentResponse'
+        '404': { description: Client not found }
+
 components:
   schemas:
     AssessmentRequest:
