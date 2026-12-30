@@ -72,8 +72,12 @@ revisão manual. Especificação em [`docs/openapi.yaml`](docs/openapi.yaml).
 - `GET /api/v1/clients/{id}/assessment?month=2026-12` apura a partir dos
   registros guardados.
 
-O armazenamento atual é **em memória** e se perde ao reiniciar; persistência
-com histórico auditável é o próximo passo antes de qualquer dado real.
+Clientes, registros e histórico de apurações são persistidos em banco
+H2 em arquivo (`./data/fatorr`), via JPA. Cada apuração feita pela
+carteira grava um snapshot imutável, consultável em
+`GET /api/v1/clients/{id}/assessments`, com janela, regra, totais e
+resultado, para reproduzir o que foi mostrado. Antes de dado real de
+cliente, ainda faltam autenticação, backup e revisão de LGPD.
 
 - `GET /api/v1/portfolio/risk?month=2026-12` é o painel da carteira:
   todos os clientes apurados no mês, ordenados por quem precisa de

@@ -22,11 +22,13 @@ public final class Client {
     private final YearMonth companyStartMonth;
     private final Map<YearMonth, MonthlyRecord> records = new TreeMap<>();
 
-    Client(String name, ActivityEligibility eligibility, YearMonth companyStartMonth) {
-        this.id = UUID.randomUUID();
+    Client(UUID id, String name, ActivityEligibility eligibility,
+           YearMonth companyStartMonth, List<MonthlyRecord> initialRecords) {
+        this.id = Objects.requireNonNull(id, "id");
         this.name = Objects.requireNonNull(name, "name");
         this.eligibility = Objects.requireNonNull(eligibility, "eligibility");
         this.companyStartMonth = companyStartMonth;
+        initialRecords.forEach(record -> records.put(record.month(), record));
     }
 
     public UUID id() {
