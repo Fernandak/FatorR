@@ -15,7 +15,7 @@ import java.math.BigDecimal;
 
 @Entity
 @Table(name = "monthly_records",
-        uniqueConstraints = @UniqueConstraint(columnNames = {"client_id", "month"}))
+        uniqueConstraints = @UniqueConstraint(columnNames = {"client_id", "record_month"}))
 class MonthlyRecordEntity {
 
     @Id
@@ -26,7 +26,7 @@ class MonthlyRecordEntity {
     @JoinColumn(name = "client_id", nullable = false)
     private ClientEntity client;
 
-    @Column(nullable = false, length = 7)
+    @Column(name = "record_month", nullable = false, length = 7)
     private String month;
 
     @Column(nullable = false, precision = 19, scale = 2)
