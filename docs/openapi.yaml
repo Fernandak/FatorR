@@ -107,6 +107,22 @@ paths:
                 $ref: '#/components/schemas/AssessmentResponse'
         '404': { description: Client not found }
 
+  /api/v1/portfolio/risk:
+    get:
+      summary: Portfolio risk panel ordered by attention needed
+      operationId: portfolioRisk
+      parameters:
+        - name: month
+          in: query
+          required: true
+          schema: { type: string, example: '2026-12' }
+      responses:
+        '200':
+          description: >
+            Summary counts plus items ordered below-threshold first,
+            then attention, manual review, comfortable and not eligible.
+        '400': { description: Invalid month }
+
 components:
   schemas:
     AssessmentRequest:
